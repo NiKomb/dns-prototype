@@ -98,7 +98,7 @@ export function mountChangeDemo({scope = document, host = document.body, specime
       if (/(auto|scroll|hidden|clip)/.test(style.overflowX)) {left = Math.max(left, box.left); right = Math.min(right, box.right);}
     }
     if (right - left < 4 || bottom - top < 4) return null;
-    return {left, top, right, bottom, width:right - left, height:bottom - top, outline, iconOnly:target.matches('.catalog-compare-icon,.comparison-filter-open,.build-board-toggle,.comparison-open')};
+    return {left, top, right, bottom, width:right - left, height:bottom - top, outline, iconOnly:target.matches('.comparison-filter-open,.build-board-toggle,.comparison-open')};
   }
   const overlaps = (a, b) => a.left < b.right + 8 && a.right + 8 > b.left && a.top < b.bottom + 8 && a.bottom + 8 > b.top;
   function draw() {

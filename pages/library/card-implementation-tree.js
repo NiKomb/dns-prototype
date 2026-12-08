@@ -58,8 +58,8 @@
     const buttons = side.querySelector('.product-buttons');
     bind(picture, info('Контейнер изображения', 'DOM-контейнер', "node('div', 'product-image')", insideCard("const picture = node('div'"), ['image', 'imageBadge', 'name'], undefined, undefined, 'Шаг 2. Затем создаются фото, условный бейдж и пагинация.'));
     bind(detail, info('Информация о товаре', 'DOM-контейнер', "node('div', 'product-detail')", insideCard("const detail = node('div'"), ['name', 'badge', 'badgeKind', 'rating', 'reviews', 'questions', 'reliability'], undefined, undefined, 'Шаг 6. Содержимое добавляется на шаге 9, после создания строк характеристик.'));
-    bind(side, info('Боковой блок цены и действий', 'Группа внутри productCard', "node('div', 'product-side'); side.append(price, buttons)", insideCard("const side = node('div'"), ['price', 'monthly', 'id', 'category'], undefined, undefined, 'Шаг 10. Собственной зарегистрированной фабрики группы нет. Цена создаётся после кнопок, но в DOM располагается перед ними.'));
-    bind(buttons, info('Действия с товаром', 'Группа внутри productCard', "node('div', 'product-buttons'); buttons.append(compareIcon, favorite, select)", insideCard("const buttons = node('div'"), ['id', 'category'], undefined, molecule, 'Шаг 11 — контейнер; шаг 12 — кнопки в порядке сравнение → избранное → выбор. Отдельной фабрики группы нет.'));
+    bind(side, info('Боковой блок цены и действий', 'Группа внутри productCard', "node('div', 'product-side'); side.append(price, buttons)", insideCard("const side = node('div'"), ['price', 'monthly', 'id', 'category'], undefined, undefined, 'Цена расположена над рядом кнопок.'));
+    bind(buttons, info('Действия с товаром', 'Группа внутри productCard', "node('div', 'product-buttons'); buttons.append(favorite, compareIcon, select)", insideCard("const buttons = node('div'"), ['id', 'category'], undefined, molecule));
     bind(specs, info('Список характеристик', 'Группа внутри productCard', "node('dl', 'product-specs'); specs.forEach(spec => dl.append(component('spec', {specs:[spec]}).firstElementChild))", insideCard('specs.forEach'), ['specs'],
       'Контейнер создаётся всегда; при specs = [] строк нет.', molecule,
       'Шаг 7 — dl; шаг 8 — строки. catalog.spec возвращает временный dl: в карточку переносится только его первый div. Временный dl не является частью DOM карточки.'));
@@ -75,12 +75,12 @@
       rating: registered('rating', 'Рейтинг и отзывы', ['rating', 'reviews'], 'Создаётся всегда. reviews == null → «—»; reviews >= 1000 → сокращение k.', molecule),
       questions: registered('questions', 'Вопросы о товаре', ['questions'], 'productMeta добавляет только при questions != null; ноль показывается.', molecule),
       reliability: registered('reliability', 'Надёжность', ['reliability'], 'Создаётся всегда. undefined → «Отличная»; null → неизвестна; «Хорошая» добавляет is-good к SVG.', molecule),
-      price: registered('price', 'Цена и ежемесячный платёж', ['price', 'monthly'], 'Создаётся всегда. price == null → «—» и скрытый small; иначе monthly ?? round(price × 0.0975).', molecule, 'Шаг 13. В DOM перед группой кнопок.'),
-      compareIcon: registered('compareIcon', 'Кнопка сравнения', ['product', 'category', 'id'], 'Создаётся всегда. Без product/category — disabled; aria-pressed берётся из comparisonState(category, comparisonContext). В рабочем прототипе контекст общий; здесь ограничен карточкой.', atom,
-        'Шаг 12.1. Используется тот же button, что создаёт catalog.favorite. Затем меняются подпись, классы и маркер компонента. Это вызов фабрики, а не вложенная кнопка. SVG: comparisonIcon → catalog.siteHeader → первый .header-actions svg → cloneNode(true). Клик вызывает setCompared с изолированным контекстом образца.'),
-      favorite: registered('favorite', 'Кнопка избранного', [], 'Создаётся всегда; пиктограмма задаётся CSS, вложенного DOM для неё нет.', atom, 'Шаг 12.2.'),
+      price: registered('price', 'Цена и ежемесячный платёж', ['price', 'monthly'], 'Создаётся всегда. price == null → «—» и скрытый small; иначе monthly ?? round(price × 0.0975).', molecule),
+      compareIcon: registered('compareIcon', 'Вторичная основная кнопка «Сравнить»', ['product', 'category', 'id'], 'Создаётся всегда. Без product/category — disabled; aria-pressed берётся из comparisonState(category, comparisonContext). В рабочем прототипе контекст общий; здесь ограничен карточкой.', atom,
+        'catalog.favorite создаёт основу кнопки. Фабрика задаёт подпись «Сравнить» или «В сравнении». Повторный клик вызывает setCompared и исключает товар из набора образца.'),
+      favorite: registered('favorite', 'Кнопка избранного', [], 'Стоит первой в ряду действий. Пиктограмма задаётся CSS.', atom),
       select: registered('select', 'Кнопка выбора товара', [], 'productCard не передаёт selection: начальное состояние «Добавить».', atom,
-        'Шаг 12.3. catalogActionButton() создаёт button. setSelectionButton задаёт текст, aria-disabled и is-added. После создания syncCards выбирает Добавить / Заменить / Добавлен по selected.id; в этом образце selected = null.'),
+        'catalogActionButton() создаёт button. setSelectionButton задаёт текст, aria-disabled и is-added. После создания syncCards выбирает Добавить / Заменить / Добавлен по selected.id; в этом образце selected = null.'),
       stock: registered('stock', 'Наличие и доставка', ['stores'], 'DOM создаётся всегда; весь блок скрыт только при stores === null.', molecule,
         'Шаг 15, внутри финального card.append. Две строки создаются через markup; третья — catalog.delivery. Значения наличия в markup фиксированы, stores управляет скрытием.'),
       delivery: registered('delivery', 'Строка доставки', [], 'Всегда создаётся внутри stock; скрывается вместе с родителем при stores === null.', molecule)
@@ -100,7 +100,6 @@
       bind(row.querySelector('dt'), {...info('Подпись характеристики', 'DOM-узел', "node('dt', '', `${label}:`)", at("row.append(node('dt'"), ['specs']), values: {label: data.specs[index][0]}});
       bind(row.querySelector('dd'), {...info('Значение характеристики', 'DOM-узел', "node('dd', '', value)", at("row.append(node('dt'"), ['specs']), values: {value: data.specs[index][1]}});
     });
-    bind(card.querySelector('.catalog-compare-icon > svg'), info('SVG сравнения', 'DOM-узел', "comparisonIcon() → component('siteHeader').querySelector('.header-actions svg').cloneNode(true)", at('function comparisonIcon()'), [], 'Клонируется из шапки при создании compareIcon.', undefined, 'Шапка создаётся вне DOM карточки. В дерево вложенности входит только извлечённый SVG, а не вся шапка.'));
     bind(card.querySelector('.product-price > strong'), info('Стоимость', 'DOM-узел', "node('strong', …)", at("const amount = node('strong'"), ['price'], 'Всегда; при null/undefined — «—».'));
     bind(card.querySelector('.product-price > small'), info('Ежемесячный платёж', 'DOM-узел', "node('small'); payment.hidden = price == null", at("const payment = node('small')"), ['price', 'monthly'], 'Узел всегда существует; скрыт при неизвестной цене.'));
     const stockLines = card.querySelectorAll('.product-stock > .stock-line');
@@ -200,7 +199,7 @@
       const code = make('pre', 'ds-card-code-source', sources.get(ref.path).split('\n').slice(ref.line - 1, ref.line + 3).map((line, index) => `${ref.line + index}  ${line.trim()}`).join('\n'));
       description.replaceChildren(title, facts, notes);
       if (model.element?.matches('.catalog-compare-icon')) {
-        const dependencies = make('p', 'ds-note', `Текущее aria-pressed: ${model.element.getAttribute('aria-pressed')}. Источник состояния: ${at('function comparisonState(').path}:${at('function comparisonState(').line}. Источник SVG: ${at('function comparisonIcon()').path}:${at('function comparisonIcon()').line}; шаблон siteHeader: ${at('"siteHeader":', 'header').path}:${at('"siteHeader":', 'header').line}.`);
+        const dependencies = make('p', 'ds-note', `Текущее aria-pressed: ${model.element.getAttribute('aria-pressed')}. Источник состояния: ${at('function comparisonState(').path}:${at('function comparisonState(').line}.`);
         description.append(dependencies);
       }
       if (model.element?.matches('.product-name,.catalog-action-button')) description.append(make('p', 'ds-note', `Обновление состояний: ${at('function syncCards(').path}:${at('function syncCards(').line}. Данные этого образца и вызов syncCards: ${at("['Обычная · «Добавить»'", 'library').path}:${at("['Обычная · «Добавить»'", 'library').line}.`));
@@ -323,7 +322,7 @@
       index ? 'Отсутствует' : 'Исходный', `Входной параметр imageBadge = ${encode(value)}; productCard: if (imageBadge) → component('imageBadge', data).`,
       insideCard('if (imageBadge)'), () => {previewData.imageBadge = value; replacePart('imageBadge', Boolean(value));})));
     addChoices('compareIcon', 'comparison', 'Сравнение', 'false', [false, true].map(value => option(String(value), value ? 'Выбран' : 'Не выбран',
-      `setCompared(product, ${value}, comparisonContext) → syncComparison → aria-pressed. Контекст принадлежит этому образцу.`,
+      `setCompared(product, ${value}, comparisonContext) → syncComparison → updateCardComparisonButton обновляет подпись и aria-pressed. Контекст принадлежит этому образцу.`,
       at('function setCompared('), () => card.comparisonContext.setCompared(data,value))));
     function ownerOf(model) {
       for (let entry = model; entry; entry = entry.parent) {

@@ -685,20 +685,23 @@ const catalogUI = (() => {
   });
   define('comparisonPrice','Цена в сравнении','catalog-comparison',data=>{const price=component('price',data);price.classList.add('comparison-price');return price;});
   define('favorite', 'Кнопка «В избранное»', 'product-buttons', () => markup('<button type="button" class="favorite" aria-label="В избранное"></button>'));
-  define('compareIcon', 'Кнопка сравнения · иконка', 'product-buttons', (data) => {
-    const button=component('favorite');button.classList.add('catalog-compare-icon');
-    button.setAttribute('aria-label','Сравнить');button.setAttribute('aria-pressed','false');
-    const icon=comparisonIcon();
-    button.append(icon);
+  define('compareIcon', 'Вторичная основная кнопка «Сравнить»', 'product-buttons', (data) => {
+    const button=component('favorite');button.classList.add('catalog-compare-icon','catalog-compare-secondary');
+    button.removeAttribute('aria-label');
     const item=data.product || (data.category ? data : null);
+    const context=data.comparisonContext;
+    updateCardComparisonButton(button,Boolean(item && comparisonState(item.category,context).has(item.id)));
     if(!item) {button.disabled=true;return button;}
     button.dataset.category=item.category;button.dataset.compareId=item.id;
-    const context=data.comparisonContext;
-    button.setAttribute('aria-pressed',String(comparisonState(item.category,context).has(item.id)));
     comparisonControl(button,'comparison.toggle',item.category,item,'catalog.card');
     button.addEventListener('click',()=>setCompared(item,!comparisonState(item.category,context).has(item.id),context,button));
     return button;
   });
+  function updateCardComparisonButton(button,selected) {
+    button.setAttribute('aria-pressed',String(selected));
+    button.textContent=selected ? 'В сравнении' : 'Сравнить';
+    button.setAttribute('aria-description',selected ? 'Убрать товар из сравнения' : 'Добавить товар в сравнение');
+  }
   function comparisonIcon() {return component('siteHeader').querySelector('.header-actions svg').cloneNode(true);}
   define('comparisonOpen', 'Открыть сравнение · счётчик', 'product-buttons', ({count=0}={}) => {
     const button=component('favorite');button.classList.add('catalog-compare-icon','comparison-open');
@@ -1556,8 +1559,8 @@ const catalogUI = (() => {
     root.querySelectorAll('.catalog-compare-input[data-category]').forEach(input=>{
       if(input.dataset.category!==category)return;input.checked=selected.has(input.dataset.compareId);
     });
-    root.querySelectorAll('.catalog-compare-icon[data-category]').forEach(button=>{
-      if(button.dataset.category===category)button.setAttribute('aria-pressed',String(selected.has(button.dataset.compareId)));
+    root.querySelectorAll('.catalog-compare-secondary[data-category]').forEach(button=>{
+      if(button.dataset.category===category)updateCardComparisonButton(button,selected.has(button.dataset.compareId));
     });
     root.querySelector(`#${category}-modal`)?.querySelectorAll('.comparison-open').forEach(button=>updateComparisonOpener(button,selected.size));
     context.onChange?.(category,selected);
@@ -1622,8 +1625,9 @@ const catalogUI = (() => {
     const detail = node('div', 'product-detail'); const dl = node('dl','product-specs');
     specs.forEach(spec => dl.append(component('spec', {specs:[spec]}).firstElementChild));
     detail.append(component('productName',data), component('badge', data), component('meta', {...data,showCompare:false}));
-    const side = node('div', 'product-side'); const buttons = node('div', 'product-buttons');
-    buttons.append(component('compareIcon',data), component('favorite'), component('select'));
+    const side = node('div', 'product-side');
+    const buttons = node('div', 'product-buttons');
+    buttons.append(component('favorite'), component('compareIcon',data), component('select'));
     side.append(component('price', data), buttons);
     card.append(picture, detail, side, dl, component('stock', data)); return card;
   }
