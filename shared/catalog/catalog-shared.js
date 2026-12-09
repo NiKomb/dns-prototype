@@ -506,7 +506,8 @@ const catalogUI = (() => {
     track.setAttribute('aria-label', 'Лента статей');
     for (const copy of [-1, 0, 1]) {
       for (const article of articles) {
-        const card = component('articleCard', {...article, configuratorCategory});
+        const card = component('articleCard', {...article, configuratorCategory:article.configuratorCategory ?? configuratorCategory});
+        if (article.configuratorCategory) card.dataset.categoryId = article.configuratorCategory;
         if (copy) { card.dataset.loopCopy = 'true'; card.tabIndex = -1; card.setAttribute('aria-hidden', 'true'); }
         track.append(card);
       }

@@ -128,18 +128,27 @@
     root.destroy = () => { stop(); stopShift(); resize.disconnect(); };
     return root;
   }};
-  catalogUI.components.buildArticles = {id:'buildArticles', title:'Семь статей по текущей сборке', context:'configurator', create({articles = [], productIds = []} = {}) {
-    const root = node('section', 'build-articles'); root.dataset.telemetryPlacement='configurator.articles'; root.setAttribute('aria-label', 'Статьи о комплектующих');
+  catalogUI.components.buildArticles = {id:'buildArticles', title:'Семь статей по текущей сборке', context:'configurator', create({articles = [], productIds = [], horizontal = false} = {}) {
     const items = [...new Map(articles.filter(article => article.status === 'ready').map(article => [article.articleId, article])).values()]
-      .slice(0,7);
+      .slice(0,7).map(article => {
+        const category = ({cpu:'processor',powerSupply:'power-supply'}[article.topicCategoryIds[0]] || article.topicCategoryIds[0]);
+        const direction = {processor:'Процессоры',motherboard:'Материнские платы','power-supply':'Блоки питания',case:'Корпуса',gpu:'Видеокарты'}[category];
+        return {...article, reason:direction, configuratorCategory:category};
+      });
+    const root = horizontal ? catalogUI.component('articleStrip', {articles:items}) : node('section');
+    root.classList.add('build-articles');
+    root.dataset.telemetryPlacement='configurator.articles';
+    root.setAttribute('aria-label', 'Статьи о комплектующих');
     root.hidden = !items.length;
     root.dataset.telemetryOffer=JSON.stringify({article_ids:items.map(a=>a.articleId),product_ids:[...productIds].sort(),compatible:true});
+    if (horizontal) {
+      root.querySelector('.catalog-articles-track').dataset.telemetryScroll='configurator.articles';
+      return root;
+    }
     const track = node('div', 'build-articles-track'); track.dataset.telemetryScroll='configurator.articles';
     items.forEach(article => {
-      const category = ({cpu:'processor',powerSupply:'power-supply'}[article.topicCategoryIds[0]] || article.topicCategoryIds[0]);
-      const direction = {processor:'Процессоры',motherboard:'Материнские платы','power-supply':'Блоки питания',case:'Корпуса',gpu:'Видеокарты'}[category];
-      const card = catalogUI.component('articleCard', {...article, reason:direction, configuratorCategory:category});
-      card.dataset.categoryId = category;
+      const card = catalogUI.component('articleCard', article);
+      card.dataset.categoryId = article.configuratorCategory;
       track.append(card);
     });
     root.append(track);

@@ -1,5 +1,6 @@
 (() => {
   const articleHost = document.getElementById('build-articles-host');
+  const narrowLayout = matchMedia('(max-width: 991px)');
   const pickers = new Map();
   let active = null;
   let restoring = true;
@@ -76,14 +77,15 @@
         return productContract.has(item, facet, value);
       }, candidates);
       const productIds = Object.values(state).filter(Boolean).map(item => item.id);
-      const key = JSON.stringify(articles.map(article => article.articleId));
+      const horizontal = narrowLayout.matches;
+      const key = JSON.stringify([horizontal, ...articles.map(article => article.articleId)]);
       if (key === articlesKey && articleHost.firstElementChild) {
         articleHost.firstElementChild.dataset.telemetryOffer = JSON.stringify({article_ids:articles.map(article=>article.articleId),product_ids:productIds.sort(),compatible:true});
         return;
       }
-      articleHost.firstElementChild?.destroy();
+      articleHost.firstElementChild?.destroy?.();
       prototypeImages.release(articleHost);
-      articleHost.replaceChildren(catalogUI.component('buildArticles', {articles, productIds}));
+      articleHost.replaceChildren(catalogUI.component('buildArticles', {articles, productIds, horizontal}));
       articlesKey = key;
     } catch (error) { console.warn('Build articles can be retried', error); }
   }
@@ -96,5 +98,6 @@
   });
   // Quick-picker preload is independent of the article registry and its candidate loads.
   void load(pickers.get('motherboard'));
+  narrowLayout.addEventListener('change', renderArticles);
   void renderArticles();
 })();
