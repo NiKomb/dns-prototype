@@ -16,6 +16,7 @@
 .change-demo-note p{font:var(--type-body-small)}
 [data-change-demo-mode='visible'] .change-demo-before,[data-change-demo-mode='highlight'] .change-demo-before{display:none!important}
 [data-change-demo-mode='hidden'] .change-demo-target{display:none!important}
+[data-change-demo-mode='hidden'] .processor-modal .catalog-product-card{--product-actions-width:224px}
 .change-demo-specimen{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .change-demo-specimen .change-demo-control{position:relative;inset:auto;transform:none}
 .change-demo-specimen-status{font:var(--type-body);color:var(--text-primary)}
